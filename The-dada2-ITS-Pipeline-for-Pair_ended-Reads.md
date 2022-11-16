@@ -153,7 +153,8 @@ if( length(cutFs) <= 10) {
   rev_qual_plots <- plotQualityProfile(paste0(cutRs[rand_samples]))
 }
 
-![fwd_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf)
+fwd_qual_plots
+![image](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf)
 
 rev_qual_plots
 
