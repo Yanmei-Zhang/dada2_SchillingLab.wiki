@@ -156,6 +156,9 @@ if( length(cutFs) <= 10) {
 fwd_qual_plots
 ![image](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf){width=65%}
 
+<object data="https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf" type="application/pdf" width="100%"> 
+</object>
+
 rev_qual_plots
 
 
