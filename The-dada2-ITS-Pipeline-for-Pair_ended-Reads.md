@@ -159,6 +159,12 @@ fwd_qual_plots
 <object data="https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf" type="application/pdf" width="100%"> 
 </object>
 
+<object data="https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf" type="application/pdf" width="700px" height="700px">
+    <embed src="https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.pdf">
+        <p>This browser does not support PDFs. Please download the PDF to view it: <a href="http://yoursite.com/the.pdf">Download PDF</a>.</p>
+    </embed>
+</object>
+
 rev_qual_plots
 
 
