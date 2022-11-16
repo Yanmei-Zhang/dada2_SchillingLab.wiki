@@ -66,17 +66,19 @@ if( length(fnFs) <= 10) {
   fwd_qual_plots <- plotQualityProfile(paste0(fnFs[rand_samples]))
   rev_qual_plots <- plotQualityProfile(paste0(fnRs[rand_samples]))
 }
-```
 
-![fwd_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_fwd_qual_10.png)
-rev_qual_plots
-
-```
 if(!dir.exists(work.path)) dir.create(work.path)
 if(!dir.exists(filter.fp)) dir.create(filter.fp)
-ggsave(paste0(filter.fp, "/16s_fwd_qual_10.pdf"), fwd_qual_plots)
-ggsave(paste0(filter.fp, "/16s_rev_qual_10.pdf"), rev_qual_plots)
+ggsave(paste0(filter.fp, "/16s_fwd_qual_10.png"), fwd_qual_plots)
+ggsave(paste0(filter.fp, "/16s_rev_qual_10.png"), rev_qual_plots)
+```
 
+fwd_qual_plots
+![fwd_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_fwd_qual_10.png)
+rev_qual_plots
+![rev_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_rev_qual_10.png)
+
+```
 # Put filtered reads into separate sub-directories for big data workflow
 subF.fp <- file.path(filter.fp, "filt_F") 
 subR.fp <- file.path(filter.fp, "filt_R") 
@@ -106,12 +108,16 @@ errR <- learnErrors(filtRs, multithread = TRUE)
 errF_plot <- plotErrors(errF, nominalQ = TRUE) 
 errR_plot <- plotErrors(errR, nominalQ=TRUE)
 
+ggsave(paste0(filter.fp, "/16s_errF_plot.png"), errF_plot)
+ggsave(paste0(filter.fp, "/16s_errR_plot.png"), errR_plot)
+```
+
 errF_plot
+![errF_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_errF_plot.png)
 errR_plot 
-ggsave(paste0(filter.fp, "/16s_errF_plot.pdf"), errF_plot)
-ggsave(paste0(filter.fp, "/16s_errR_plot.pdf"), errR_plot)
+![errR_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_errR_plot.png)
 
-
+```
 # Dereplicate identical reads
 derepFs <- derepFastq(filtFs, verbose = TRUE)
 derepRs <- derepFastq(filtRs, verbose = TRUE)
