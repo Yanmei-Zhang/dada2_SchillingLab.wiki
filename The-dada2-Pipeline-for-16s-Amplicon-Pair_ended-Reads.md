@@ -66,9 +66,12 @@ if( length(fnFs) <= 10) {
   fwd_qual_plots <- plotQualityProfile(paste0(fnFs[rand_samples]))
   rev_qual_plots <- plotQualityProfile(paste0(fnRs[rand_samples]))
 }
+```
 
 ![fwd_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_fwd_qual_10.png)
 rev_qual_plots
+
+```
 if(!dir.exists(work.path)) dir.create(work.path)
 if(!dir.exists(filter.fp)) dir.create(filter.fp)
 ggsave(paste0(filter.fp, "/16s_fwd_qual_10.pdf"), fwd_qual_plots)
