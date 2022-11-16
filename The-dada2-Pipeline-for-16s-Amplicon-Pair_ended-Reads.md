@@ -1,6 +1,6 @@
 Welcome to the dada2_SchillingLab wiki! This page will give you an example of step-by-step illustration of dada2 16S pipeline run in RStudio through the interactive HPC resource. This is helpful if you are new to this pipeline and want to have a graphic view of each step. It assumes that you have set up the work environment as shown in the dada2_SchillingLab tutorial. You can log into the interactive HPC resource such as [NICE session](http://nice.msi.umn.edu/) and then open the terminal there. You can also run it in your own computer once you have all the software and packages set up in your own device. But it will run slowly if you have large dataset.
 
-The example shown here was sequenced by Miseq 2x300 run at the University of Minnesota Genomic Center (UMGC) by their [dual index protocol](http://www.health.umn.edu/research/resources-researchers/genomics-center/microbiome). 
+The example shown here was sequenced by Miseq 2x300 run at the University of Minnesota Genomic Center (UMGC) by their [dual index protocol](https://www.nature.com/articles/nbt.3601). 
 
 In most microbial species, the 16S fourth hypervariable (V4) region is approximately 254 bp, and only deviates from this length by a few basepairs. If your reverse reads quality is low or you think you lost too much reads after merging the forward and reverse reads, it should be ok to use only the forward reads. In this situation, I also included an example [here](https://github.com/Yanmei-Zhang/dada2_SchillingLab/wiki/The-dada2-Pipeline-for-16s-Amplicon-Single-Reads) instead.
 
