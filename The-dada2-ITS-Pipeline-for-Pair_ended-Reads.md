@@ -195,7 +195,7 @@ if(!identical(sample.names, sample.namesR)) stop("Forward and reverse files do n
 
 ## 2. Run dada2 pipeline 
 
-### 2.1 Check Quality
+### 2.1 Inspect Read Quality Profiles
 
 *From the dada2 tutorial:*
 >In gray-scale is a heat map of the frequency of each quality score at each base position. The median quality score at each position is shown by the green line, and the quartiles of the quality score distribution by the orange lines. The red line shows the scaled proportion of reads that extend to at least that position.
@@ -265,6 +265,8 @@ head(out)
 In this part of the pipeline dada2 will learn to distinguish error from biological differences using a subset of our data as a training set.
 After it understands the error rates, we will reduce the size of the dataset by combining all identical sequence reads into "unique sequences". Then, using the dereplicated data and error rates, dada2 will infer the sequence variants (ASVs) in our data. Finally, we will merge the corresponding forward and reverse reads to create a list of the fully denoised sequences and create a sequence table from the result.
 
+#### Learn the Error Rates
+
 ```r
 # Set seed to ensure that randomized steps can be replicated
 set.seed(100)
@@ -289,6 +291,8 @@ errF_plot
 errR_plot 
 ![errR_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.png)
 
+#### Dereplication, Sequence Inference, and Merging of paired-end Reads
+
 In this part of the pipeline, dada2 will make decisions about assigning sequences to ASVs (called "sequence inference"). There is a major parameter option in the core function dada() that changes how samples are handled during sequence inference. The parameter ```pool = ``` can be set to: ```pool = FALSE``` (default), ```pool = TRUE```, or ```pool = psuedo```. For details on parameter choice, please see below, and further information and explanation on the [this dada2 tutorial](https://benjjneb.github.io/dada2/pool.html).
 
 **Details**   
@@ -296,7 +300,7 @@ In this part of the pipeline, dada2 will make decisions about assigning sequence
 ```pool = psuedo```: Sequence information is shared in a separate "prior" step. Intermediate processing time, intermediate sensitivity to rare taxa.   
 ```pool = TRUE```: Sequence information from all samples is pooled together. Slow processing time, most sensitivity to rare taxa.   
 
-#### Default: SAMPLES NOT POOLED
+##### Default: SAMPLES NOT POOLED
 For simple communities or when you do not need high sensitivity for rare taxa
 
 ```r
@@ -326,7 +330,7 @@ for(sam in sample.names) {
 rm(derepF); rm(derepR)
 ```
 
-#### Alternative: SAMPLES POOLED 
+##### Alternative: SAMPLES POOLED 
 For complex communities when you want to preserve rare taxa alternative: swap ```pool = TRUE``` with ```pool = "pseudo"```
 
 ```r
@@ -413,6 +417,8 @@ write.table(track , paste0(table.fp, "/dada2_its2_track.txt"), sep="\t", quote=F
 ```
 
 ### 2.5 Assign Taxonomy
+
+Here is a [link](https://benjjneb.github.io/dada2/training.html) to download the database we need.
 
 ```r
 # Assign taxonomy
