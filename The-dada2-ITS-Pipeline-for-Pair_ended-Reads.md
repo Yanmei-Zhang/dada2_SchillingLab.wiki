@@ -14,7 +14,6 @@ which cutadpat
 # Load RStudio and start it
 module load rstudio/2022.02.3 # use the latest version of rstudio and in this version R/4.1.0 is loaded
 rstudio
-## TTY detected. Printing informational message about logging configuration. Logging configuration loaded from '/etc/rstudio/logging.conf'. Logging to '/home/schilli0/zhan4170/.local/share/rstudio/log/rdesktop.log'.
 ```
 
 If you are running it on your own computer, you need install cutadapt.
@@ -242,7 +241,7 @@ Before chosing sequence variants, we want to trim reads where their quality scor
 *Considerations for your own data:*
 >THESE PARAMETERS ARE NOT OPTIMAL FOR ALL DATASETS. Make sure you try and determine the trim and filtering parameters for your data . 
 
-Due to the expected variable read lengths in ITS data you should run this command without the ```trunclen``` parameter. See here for more information and appropriate parameters for [ITS data](https://benjjneb.github.io/dada2/ITS_workflow.html).
+Due to the expected variable read lengths in ITS data you should run this command without the ```trunclen``` parameter. See here for more information and appropriate parameters for [ITS data](https://benjjneb.github.io/dada2/ITS_workflow.html). 
 
 ```r
 # Filter and Trim
