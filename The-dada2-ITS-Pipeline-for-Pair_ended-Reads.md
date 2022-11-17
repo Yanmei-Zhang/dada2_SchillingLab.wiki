@@ -300,7 +300,7 @@ In this part of the pipeline, dada2 will make decisions about assigning sequence
 ```pool = psuedo```: Sequence information is shared in a separate "prior" step. Intermediate processing time, intermediate sensitivity to rare taxa.   
 ```pool = TRUE```: Sequence information from all samples is pooled together. Slow processing time, most sensitivity to rare taxa.   
 
-##### Default: SAMPLES NOT POOLED
+**Default: SAMPLES NOT POOLED**
 For simple communities or when you do not need high sensitivity for rare taxa
 
 ```r
@@ -330,7 +330,7 @@ for(sam in sample.names) {
 rm(derepF); rm(derepR)
 ```
 
-##### Alternative: SAMPLES POOLED 
+**Alternative: SAMPLES POOLED**
 For complex communities when you want to preserve rare taxa alternative: swap ```pool = TRUE``` with ```pool = "pseudo"```
 
 ```r
