@@ -53,7 +53,7 @@ table.fp <- file.path(work.path, "02_tabletax")
 
 ## 1. Run dada2 pipeline 
 
-### 1.1 Filter and Trim
+### 1.1 Inspect Read Quality Profiles
 
 ```r
 # Inspect read quality profiles
@@ -78,12 +78,17 @@ fwd_qual_plots
 rev_qual_plots
 ![rev_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_rev_qual_10.png)
 
-```
+```r
 # Put filtered reads into separate sub-directories for big data workflow
 subF.fp <- file.path(filter.fp, "filt_F") 
 subR.fp <- file.path(filter.fp, "filt_R") 
 dir.create(subF.fp)
 dir.create(subR.fp)
+```
+
+### 1.2 Filter and Trim
+
+```r
 
 # Filter and Trim
 filtFs <- file.path(subF.fp, paste0(sample.names, "_F_filt.fastq.gz"))
@@ -98,9 +103,13 @@ out <- filterAndTrim(fnFs, filtFs, fnRs, filtRs, trimLeft=c(19,20), truncLen=c(2
 head(out)
 ```
 
-### 1.2 Infer Sequence Variants and Merge
+### 1.3 Infer Sequence Variants and Merge
+
+#### Learn the Error Rates
 
 ```r
+# Set seed to ensure that randomized steps can be replicated
+set.seed(100)
 # Learn the Error Rates
 errF <- learnErrors(filtFs, multithread = TRUE)
 errR <- learnErrors(filtRs, multithread = TRUE)
@@ -118,6 +127,9 @@ errR_plot
 ![errR_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_16S/01_filter/16s_errR_plot.png)
 
 ```
+
+#### Dereplication, Sequence Inference, and Merging of paired-end Reads
+
 # Dereplicate identical reads
 derepFs <- derepFastq(filtFs, verbose = TRUE)
 derepRs <- derepFastq(filtRs, verbose = TRUE)
