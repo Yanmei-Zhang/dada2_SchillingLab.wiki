@@ -70,7 +70,7 @@ table.fp <- file.path(work.path, "03_tabletax")
 
 ## 1. Pre-processing data for dada2 -  remove sequences with Ns, remove primers with cutadapt
 
-### 1.1 Remove sequences with Ns
+### 1.1 Remove Sequences with Ns
 
 The presence of ambiguous bases (Ns) in the sequencing reads makes accurate mapping of short primer sequences difficult. To solve this problem, the sequences with ambiguous bases (Ns) will be removed.
 
@@ -89,7 +89,7 @@ head(trimN)
 ## Q28_ITS_S245_R1_001.fastq.gz    58241     58238
 ```
 
-### 1.2 Remove primers
+### 1.2 Remove Primers
 
 The the primers sequences are removed by running cutadapt. First, assign the primers you used to "FWD" and "REV" below. Change it your primers if different.
 
@@ -195,7 +195,7 @@ if(!identical(sample.names, sample.namesR)) stop("Forward and reverse files do n
 
 ## 2. Run dada2 pipeline 
 
-### 2.1 Filter and Trim
+### 2.1 Check Quality
 
 *From the dada2 tutorial:*
 >In gray-scale is a heat map of the frequency of each quality score at each base position. The median quality score at each position is shown by the green line, and the quartiles of the quality score distribution by the orange lines. The red line shows the scaled proportion of reads that extend to at least that position.
@@ -231,6 +231,8 @@ dir.create(subF.fp)
 dir.create(subR.fp)
 ```
 
+### 2.2 Fiter and Trim
+
 Before chosing sequence variants, we want to trim reads where their quality scores begin to drop (the `truncLen` and `truncQ` values) and remove any low-quality reads that are left over after we have finished trimming (the `maxEE` value).
 
 *From dada2 tutorial:*
@@ -241,7 +243,7 @@ Before chosing sequence variants, we want to trim reads where their quality scor
 
 Due to the expected variable read lengths in ITS data you should run this command without the ```trunclen``` parameter. See here for more information and appropriate parameters for [ITS data](https://benjjneb.github.io/dada2/ITS_workflow.html).
 
-```
+```r
 # Filter and Trim
 filtFs <- file.path(subF.fp, basename(cutFs))
 filtRs <- file.path(subR.fp, basename(cutRs))
@@ -258,7 +260,7 @@ head(out)
 ## Q28_ITS_S245_R1_001.fastq.gz    58238     39014
 ```
 
-### 2.2 Infer Sequence Variants and Merge
+### 2.3 Infer Sequence Variants and Merge
 
 In this part of the pipeline dada2 will learn to distinguish error from biological differences using a subset of our data as a training set.
 After it understands the error rates, we will reduce the size of the dataset by combining all identical sequence reads into "unique sequences". Then, using the dereplicated data and error rates, dada2 will infer the sequence variants (ASVs) in our data. Finally, we will merge the corresponding forward and reverse reads to create a list of the fully denoised sequences and create a sequence table from the result.
@@ -287,7 +289,7 @@ errF_plot
 errR_plot 
 ![errR_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.png)
 
-In this part of the pipeline, dada2 will make decisions about assigning sequences to ASVs (called "sequence inference"). There is a major parameter option in the core function dada() that changes how samples are handled during sequence inference. The parameter ```pool = ``` can be set to: ```pool = FALSE``` (default), ```pool = TRUE```, or ```pool = psuedo```. For details on parameter choice, please see below, and further information on this [blogpost](http://fiererlab.org/2020/02/17/whats-in-a-number-estimating-microbial-richness-using-dada2/), and explanation on the [dada2 tutorial](https://benjjneb.github.io/dada2/pool.html).
+In this part of the pipeline, dada2 will make decisions about assigning sequences to ASVs (called "sequence inference"). There is a major parameter option in the core function dada() that changes how samples are handled during sequence inference. The parameter ```pool = ``` can be set to: ```pool = FALSE``` (default), ```pool = TRUE```, or ```pool = psuedo```. For details on parameter choice, please see below, and further information and explanation on the [this dada2 tutorial](https://benjjneb.github.io/dada2/pool.html).
 
 **Details**   
 ```pool = FALSE```: Sequence information is not shared between samples. Fast processing time, less sensitivity to rare taxa.   
@@ -367,7 +369,7 @@ dim(seqtab)
 table(nchar(getSequences(seqtab)))
 ```
 
-### 2.3 Remove Chimeras and Summary of Reads
+### 2.4 Remove Chimeras and Summary of Reads
 
 Although dada2 has searched for indel errors and substitutions, there may still be chimeric sequences in our dataset (sequences that are derived from forward and reverse sequences from two different organisms becoming fused together during PCR and/or sequencing). To identify 
 chimeras, we will search for rare sequence variants that can be reconstructed by combining left-hand and right-hand segments from two more abundant "parent" sequences. After removing chimeras, we will use a taxonomy database to train a classifer-algorithm to assign names to our sequence variants.
@@ -400,7 +402,7 @@ head(track)
 ```
 Looks good! We kept the majority of our raw reads, and there is no over-large drop associated with any single step.
 
-Considerations for your own data:*
+*From dada2 tutorial:*
 This is a great place to do a last sanity check. Outside of filtering (depending on how stringent you want to be) there should no step in which a majority of reads are lost. If a majority of reads were removed as chimeric, you may need to revisit the removal of primers, as the ambiguous nucleotides in unremoved primers interfere with chimera identification. If a majority of reads failed to merge, the culprit could also be unremoved primers, but could also be due to biological length variation in the sequenced ITS region that sometimes extends beyond the total read length resulting in no overlap.
  
 ```r
@@ -410,7 +412,7 @@ write.table(t(seqtab.nochim), paste0(table.fp, "/dada2_its2_counts.txt"), sep="\
 write.table(track , paste0(table.fp, "/dada2_its2_track.txt"), sep="\t", quote=F, row.names = T)
 ```
 
-### 2.4 Assign Taxonomy
+### 2.5 Assign Taxonomy
 
 ```r
 # Assign taxonomy
