@@ -9,10 +9,12 @@ The example shown here was sequenced by Miseq 2x300 run at the University of Min
 module load cutadapt
 # Check the cutadapt path
 which cutadpat
+## /panfs/roc/msisoft/cutadapt/1.18/bin/cutadapt
 
 # Load RStudio and start it
 module load rstudio/2022.02.3 # use the latest version of rstudio and in this version R/4.1.0 is loaded
 rstudio
+## TTY detected. Printing informational message about logging configuration. Logging configuration loaded from '/etc/rstudio/logging.conf'. Logging to '/home/schilli0/zhan4170/.local/share/rstudio/log/rdesktop.log'.
 ```
 
 If you are running it on your own computer, you need install cutadapt.
@@ -28,10 +30,13 @@ Now you are in Rstudio graphic view. You can navigate to the working folder in R
 # Load dada2 and other required packages
 library(dada2)
 packageVersion("dada2")
+## [1] ‘1.20.0’
 library(ShortRead)
 packageVersion("ShortRead")
+## [1] ‘1.50.0’
 library(Biostrings)
 packageVersion("Biostrings")
+## [1] ‘2.60.2’
 library(ggplot2)
 ```
 
@@ -41,6 +46,12 @@ The example data is located in the tutorial folder you downloaded in the set up 
 # Define data path
 data.path <- "~/dada2_tutorial/example/ITS2" # Change it to YOUR data folder
 list.files(data.path)
+## [1] "Q23_ITS_S185_R1_001.fastq.gz" "Q23_ITS_S185_R2_001.fastq.gz"
+## [3] "Q24_ITS_S197_R1_001.fastq.gz" "Q24_ITS_S197_R2_001.fastq.gz"
+## [5] "Q25_ITS_S209_R1_001.fastq.gz" "Q25_ITS_S209_R2_001.fastq.gz"
+## [7] "Q26_ITS_S221_R1_001.fastq.gz" "Q26_ITS_S221_R2_001.fastq.gz"
+## [9] "Q27_ITS_S233_R1_001.fastq.gz" "Q27_ITS_S233_R2_001.fastq.gz"
+## [11] "Q28_ITS_S245_R1_001.fastq.gz" "Q28_ITS_S245_R2_001.fastq.gz"
 
 # Generate matched lists of the forward and reverse read files, as well as parsing out the sample name. 
 fnFs <- sort(list.files(data.path, pattern = "_R1_001.fastq.gz", full.names = TRUE))
@@ -75,13 +86,28 @@ allOrients <- function(primer) {
 FWD.orients <- allOrients(FWD)
 REV.orients <- allOrients(REV)
 FWD.orients
+##              Forward           Complement              Reverse 
+## "TCGATGAAGAACGCAGCG" "AGCTACTTCTTGCGTCGC" "GCGACGCAAGAAGTAGCT" 
+##              RevComp 
+## "CGCTGCGTTCTTCATCGA" 
 REV.orients
+##                Forward             Complement                Reverse 
+## "TCCTCCGCTTATTGATATGC" "AGGAGGCGAATAACTATACG" "CGTATAGTTATTCGCCTCCT" 
+##                RevComp 
+## "GCATATCAATAAGCGGAGGA" 
 
 # “Pre-filter” the sequences just to remove those with Ns, but perform no other filtering.
 fnFs.filtN <- file.path(preprocess.fp, "filtN", basename(fnFs)) # Put N-filterd files in filtN/ subdirectory
 fnRs.filtN <- file.path(preprocess.fp, "filtN", basename(fnRs))
 trimN <- filterAndTrim(fnFs, fnFs.filtN, fnRs, fnRs.filtN, maxN = 0, multithread = TRUE)
 head(trimN)
+##                              reads.in reads.out
+## Q23_ITS_S185_R1_001.fastq.gz    45666     45666
+## Q24_ITS_S197_R1_001.fastq.gz    41782     41781
+## Q25_ITS_S209_R1_001.fastq.gz    56977     56974
+## Q26_ITS_S221_R1_001.fastq.gz    51472     51467
+## Q27_ITS_S233_R1_001.fastq.gz    69681     69679
+## Q28_ITS_S245_R1_001.fastq.gz    58241     58238
 
 # Count the number of times the primers appear in the forward and reverse read, while considering all possible primer orientations. 
 primerHits <- function(primer, fn) {
@@ -95,10 +121,16 @@ rbind(FWD.ForwardReads = sapply(FWD.orients, primerHits, fn = fnFs.filtN[[1]]),
       FWD.ReverseReads = sapply(FWD.orients, primerHits, fn = fnRs.filtN[[1]]), 
       REV.ForwardReads = sapply(REV.orients, primerHits, fn = fnFs.filtN[[1]]), 
       REV.ReverseReads = sapply(REV.orients, primerHits, fn = fnRs.filtN[[1]]))
+##                  Forward Complement Reverse RevComp
+## FWD.ForwardReads   40740          0       0       0
+## FWD.ReverseReads       2          0       0      25
+## REV.ForwardReads       2          0       0      40
+## REV.ReverseReads   43881          0       0       0                 
 
 # Remove Primers
 cutadapt <- "/panfs/roc/msisoft/cutadapt/1.18/bin/cutadapt"# CHANGE ME to the cutadapt path on your machine
 system2(cutadapt, args = "--version") # Run shell commands from R
+## 2.10
 
 if(!dir.exists(cut.fp)) dir.create(cut.fp)
 fnFs.cut <- file.path(cut.fp, basename(fnFs))
@@ -123,6 +155,11 @@ rbind(FWD.ForwardReads = sapply(FWD.orients, primerHits, fn = fnFs.cut[[1]]),
       FWD.ReverseReads = sapply(FWD.orients, primerHits, fn = fnRs.cut[[1]]), 
       REV.ForwardReads = sapply(REV.orients, primerHits, fn = fnFs.cut[[1]]), 
       REV.ReverseReads = sapply(REV.orients, primerHits, fn = fnRs.cut[[1]]))
+##                  Forward Complement Reverse RevComp
+## FWD.ForwardReads       0          0       0       0
+## FWD.ReverseReads       2          0       0       0
+## REV.ForwardReads       2          0       0       0
+## REV.ReverseReads       0          0       0       0
 
 # Forward and reverse fastq filenames have the format:
 cutFs <- sort(list.files(cut.fp, pattern = "_R1_001.fastq.gz", full.names = TRUE))
@@ -132,6 +169,7 @@ cutRs <- sort(list.files(cut.fp, pattern = "_R2_001.fastq.gz", full.names = TRUE
 get.sample.name <- function(fname) strsplit(basename(fname), "_")[[1]][1]
 sample.names <- unname(sapply(cutFs, get.sample.name))
 head(sample.names)
+## [1] "Q23" "Q24" "Q25" "Q26" "Q27" "Q28"
 
 sample.namesR <- unname(sapply(cutRs, get.sample.name))
 if(!identical(sample.names, sample.namesR)) stop("Forward and reverse files do not match.")
@@ -178,6 +216,13 @@ filtRs <- file.path(subR.fp, basename(cutRs))
 out <- filterAndTrim(cutFs, filtFs, cutRs, filtRs, maxN = 0, maxEE = c(2, 5), 
                      truncQ = 2, minLen = 50, rm.phix = TRUE, compress = TRUE, multithread = TRUE)  # on windows, set multithread = FALSE
 head(out)
+##                              reads.in reads.out
+## Q23_ITS_S185_R1_001.fastq.gz    45666     31514
+## Q24_ITS_S197_R1_001.fastq.gz    41781     28024
+## Q25_ITS_S209_R1_001.fastq.gz    56974     40868
+## Q26_ITS_S221_R1_001.fastq.gz    51467     34088
+## Q27_ITS_S233_R1_001.fastq.gz    69679     47830
+## Q28_ITS_S245_R1_001.fastq.gz    58238     39014
 ```
 
 ### 2.2 Infer Sequence Variants and Merge
@@ -185,7 +230,9 @@ head(out)
 ```r
 # Learn the Error Rates
 errF <- learnErrors(filtFs, multithread = TRUE)
+## 62630680 total bases in 221338 reads from 6 samples will be used for learning the error rates.
 errR <- learnErrors(filtRs, multithread = TRUE)
+## 62135669 total bases in 221338 reads from 6 samples will be used for learning the error rates.
 
 errF_plot <- plotErrors(errF, nominalQ = TRUE) 
 errR_plot <- plotErrors(errR, nominalQ=TRUE)
@@ -209,18 +256,32 @@ names(derepRs) <- sample.names
 
 # Sample Inference
 dadaFs <- dada(derepFs, err = errF, multithread = TRUE, pool = TRUE)
+## 6 samples were pooled: 221338 reads in 41077 unique sequences.
 dadaRs <- dada(derepRs, err = errR, multithread = TRUE, pool = TRUE)
+## 6 samples were pooled: 221338 reads in 95169 unique sequences.
 # Inspecting the returned dada-class object:
 dadaFs[[1]]
+## dada-class: object describing DADA2 denoising results
+467 sequence variants were inferred from 6824 
+input unique sequences.
+Key parameters: OMEGA_A = 1e-40, OMEGA_C = 1e-40, BAND_SIZE = 16
 
 # Merge paired reads
 mergers <- mergePairs(dadaFs, derepFs, dadaRs, derepRs, verbose=TRUE)
+## 28058 paired-reads (in 334 unique pairings) successfully merged out of 31000 (in 529 pairings) input.
+## 23470 paired-reads (in 416 unique pairings) successfully merged out of 26951 (in 616 pairings) input.
+## 32289 paired-reads (in 335 unique pairings) successfully merged out of 40464 (in 574 pairings) input.
+## 30334 paired-reads (in 433 unique pairings) successfully merged out of 33188 (in 664 pairings) input.
+## 39917 paired-reads (in 325 unique pairings) successfully merged out of 47252 (in 534 pairings) input.
+## 34275 paired-reads (in 380 unique pairings) successfully merged out of 38488 (in 614 pairings) input.
+
 #Inspect the merger data.frame from the first sample
 head(mergers[[1]])
 
 # Construct Sequence Table
 seqtab <- makeSequenceTable(mergers)
 dim(seqtab)
+## [1]   6 968
 # Inspect distribution of sequence lengths
 table(nchar(getSequences(seqtab)))
 ```
@@ -230,10 +291,13 @@ table(nchar(getSequences(seqtab)))
 ```r
 # Remove Chimeras 
 seqtab.nochim <- removeBimeraDenovo(seqtab, method="consensus", multithread=TRUE, verbose=TRUE)
+## Identified 257 bimeras out of 968 input sequences.
 dim(seqtab.nochim)
+## [1]   6 711
 table(nchar(getSequences(seqtab.nochim)))
 # Print percentage of our seqences that were not chimeric.
 sum(seqtab.nochim)/sum(seqtab)
+## [1] 0.9159884
 
 # Track reads through the pipeline
 getN <- function(x) sum(getUniques(x))
@@ -242,6 +306,13 @@ track <- cbind(out, sapply(dadaFs, getN), sapply(dadaRs, getN), sapply(mergers, 
 colnames(track) <- c("input", "filtered", "denoisedF", "denoisedR", "merged", "nonchim")
 rownames(track) <- sample.names
 head(track)
+##     input filtered denoisedF denoisedR merged nonchim
+## Q23 45666    31514     31183     31172  28058   23580
+## Q24 41781    28024     27484     27179  23470   22340
+## Q25 56974    40868     40608     40614  32289   29435
+## Q26 51467    34088     33598     33390  30334   28682
+## Q27 69679    47830     47488     47452  39917   36936
+## Q28 58238    39014     38690     38623  34275   31547
 
 # Save file
 if(!dir.exists(table.fp)) dir.create(table.fp)
@@ -255,10 +326,33 @@ write.table(track , paste0(table.fp, "/dada2_its2_track.txt"), sep="\t", quote=F
 # Assign taxonomy
 unite.ref <- "~/dada2_tutorial/db_files/sh_general_release_dynamic_16.10.2022.fasta"  # Change it to location on YOUR device
 taxa <- assignTaxonomy(seqtab.nochim, unite.ref, multithread = TRUE, tryRC = TRUE)
-
+## UNITE fungal taxonomic reference detected.
+  
 taxa.print <- taxa # Removing sequence rownames for display only
 rownames(taxa.print) <- NULL
 head(taxa.print)
+## Kingdom    Phylum             Class               
+## [1,] "k__Fungi" "p__Basidiomycota" "c__Agaricomycetes" 
+## [2,] "k__Fungi" "p__Ascomycota"    "c__Sordariomycetes"
+## [3,] "k__Fungi" "p__Basidiomycota" "c__Agaricomycetes" 
+## [4,] "k__Fungi" "p__Ascomycota"    "c__Leotiomycetes"  
+## [5,] "k__Fungi" "p__Ascomycota"    "c__Leotiomycetes"  
+## [6,] "k__Fungi" "p__Basidiomycota" "c__Agaricomycetes" 
+##      Order               Family             Genus             
+## [1,] "o__Auriculariales" "f__Hyaloriaceae"  "g__Stypella"     
+## [2,] "o__Sordariales"    "f__Podosporaceae" "g__Podospora"    
+## [3,] "o__Auriculariales" "f__Hyaloriaceae"  "g__Stypella"     
+## [4,] "o__Helotiales"     "f__Mollisiaceae"  "g__Phialocephala"
+## [5,] "o__Helotiales"     "f__Helotiaceae"   "g__Ascocoryne"   
+## [6,] "o__Polyporales"    "f__Meruliaceae"   "g__Ceraceomyces" 
+##      Species           
+## [1,] "s__grilletii"    
+## [2,] NA                
+## [3,] "s__subgelatinosa"
+## [4,] "s__catenospora"  
+## [5,] "s__cylichnium"   
+## [6,] "s__tessulatus"  
+
 write.table(taxa, paste0(table.fp, "dada2_its2_taxa.txt"), sep="\t", quote=F, row.names = T)
 
 seqtable.taxa<- cbind('#seq'=rownames(taxa), t(seqtab.nochim), taxa)
