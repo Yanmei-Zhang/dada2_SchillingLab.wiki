@@ -1,4 +1,4 @@
-Welcome to the dada2_SchillingLab wiki! This page will give you an example of step-by-step illustration of dada2 ITS2 pipeline run in RStudio through the interactive HPC resource. This is helpful if you are new to this pipeline and want to have a graphic view of each step. It assumes that you have set up the work environment as shown in the dada2_SchillingLab tutorial. You can log into the interactive HPC resource such as [NICE session](http://nice.msi.umn.edu/) and then open the terminal there. You can also run it in your own computer once you have all the software and packages set up in your own device. But it will run slowly if you have large dataset.
+Welcome to the dada2_SchillingLab wiki! This page will give you an example of step-by-step illustration of dada2 ITS2 pipeline run in RStudio through the interactive HPC resource. This is helpful if you are new to this pipeline and want to have a graphic view of each step. It assumes that you have set up the work environment as shown in the README.md. You can log into the interactive HPC resource such as [NICE session](http://nice.msi.umn.edu/) and then open the terminal there. You can also run it in your own computer once you have all the software and packages set up in your own device. But it will run slowly if you have large dataset.
 
 The example shown here was sequenced by Miseq 2x300 run at the University of Minnesota Genomic Center (UMGC) by their [dual index protocol](https://www.nature.com/articles/nbt.3601). The full length of variable ITS2 fragments can be assembled by merging forward and reverse reads. 
 
@@ -70,11 +70,13 @@ table.fp <- file.path(work.path, "03_tabletax")
 
 ## 1. Pre-processing data for dada2 -  remove sequences with Ns, remove primers with cutadapt
 
+The the primers sequences are removed by running cutadapt. First, assign the primers you used to "FWD" and "REV" below. Change it your primers if different.
+
 ```r
 # Identify primers
 FWD <- "TCGATGAAGAACGCAGCG" #5.8SR # Change it to YOUR sequencing primer
 REV <- "TCCTCCGCTTATTGATATGC" #ITS4 # Change it to YOUR sequencing primer
-
+# A function to create a list of all orientations of primers
 allOrients <- function(primer) {
   # Create all orientations of the input sequence
   require(Biostrings)
@@ -83,6 +85,7 @@ allOrients <- function(primer) {
                RevComp = reverseComplement(dna))
   return(sapply(orients, toString))  # Convert back to character vector
 }
+# Save the primers orientations to pass along to cutadapt
 FWD.orients <- allOrients(FWD)
 REV.orients <- allOrients(REV)
 FWD.orients
@@ -95,7 +98,11 @@ REV.orients
 ## "TCCTCCGCTTATTGATATGC" "AGGAGGCGAATAACTATACG" "CGTATAGTTATTCGCCTCCT" 
 ##                RevComp 
 ## "GCATATCAATAAGCGGAGGA" 
+```
 
+The presence of ambiguous bases (Ns) in the sequencing reads makes accurate mapping of short primer sequences difficult. To solve this problem, the sequences with ambiguous bases (Ns) will be removed.
+
+```
 # “Pre-filter” the sequences just to remove those with Ns, but perform no other filtering.
 fnFs.filtN <- file.path(preprocess.fp, "filtN", basename(fnFs)) # Put N-filterd files in filtN/ subdirectory
 fnRs.filtN <- file.path(preprocess.fp, "filtN", basename(fnRs))
@@ -109,7 +116,7 @@ head(trimN)
 ## Q27_ITS_S233_R1_001.fastq.gz    69681     69679
 ## Q28_ITS_S245_R1_001.fastq.gz    58241     58238
 
-# Count the number of times the primers appear in the forward and reverse read, while considering all possible primer orientations. 
+# A function to count the number of times the primers appear in the forward and reverse read, while considering all possible primer orientations. 
 primerHits <- function(primer, fn) {
   # Counts number of reads in which the primer is found
   nhits <- vcountPattern(primer, sread(readFastq(fn)), fixed = FALSE)
@@ -179,6 +186,9 @@ if(!identical(sample.names, sample.namesR)) stop("Forward and reverse files do n
 
 ### 2.1 Filter and Trim
 
+*From the dada2 tutorial:*
+>In gray-scale is a heat map of the frequency of each quality score at each base position. The median quality score at each position is shown by the green line, and the quartiles of the quality score distribution by the orange lines. The red line shows the scaled proportion of reads that extend to at least that position.
+
 ```r
 # Inspect read quality profiles
 # If the number of samples is 10 or less, plot them all, otherwise, just plot 10 randomly selected samples
@@ -208,11 +218,23 @@ subF.fp <- file.path(filter.fp, "filt_F")
 subR.fp <- file.path(filter.fp, "filt_R") 
 dir.create(subF.fp)
 dir.create(subR.fp)
+```
 
+Before chosing sequence variants, we want to trim reads where their quality scores begin to drop (the `truncLen` and `truncQ` values) and remove any low-quality reads that are left over after we have finished trimming (the `maxEE` value).
+
+*From dada2 tutorial:*
+>If there is only one part of any amplicon bioinformatics workflow on which you spend time considering the parameters, it should be filtering! The parameters ... are not set in stone, and should be changed if they don’t work for your data. If too few reads are passing the filter, increase maxEE (perhaps especially on the reverse reads) and/or reduce truncQ. If quality drops sharply at the end of your reads, reduce truncLen. If your reads are high quality and you want to reduce computation time in the sample inference step, reduce  maxEE. 
+
+*Considerations for your own data:*
+>THESE PARAMETERS ARE NOT OPTIMAL FOR ALL DATASETS. Make sure you try and determine the trim and filtering parameters for your data . 
+
+Due to the expected variable read lengths in ITS data you should run this command without the ```trunclen``` parameter. See here for more information and appropriate parameters for [ITS data](https://benjjneb.github.io/dada2/ITS_workflow.html).
+
+```
 # Filter and Trim
 filtFs <- file.path(subF.fp, basename(cutFs))
 filtRs <- file.path(subR.fp, basename(cutRs))
-
+# 
 out <- filterAndTrim(cutFs, filtFs, cutRs, filtRs, maxN = 0, maxEE = c(2, 5), 
                      truncQ = 2, minLen = 50, rm.phix = TRUE, compress = TRUE, multithread = TRUE)  # on windows, set multithread = FALSE
 head(out)
@@ -227,7 +249,13 @@ head(out)
 
 ### 2.2 Infer Sequence Variants and Merge
 
+In this part of the pipeline dada2 will learn to distinguish error from biological differences using a subset of our data as a training set.
+After it understands the error rates, we will reduce the size of the dataset by combining all identical sequence reads into "unique sequences". Then, using the dereplicated data and error rates, dada2 will infer the sequence variants (ASVs) in our data. Finally, we will merge the corresponding forward and reverse reads to create a list of the fully denoised sequences and create a sequence table from the result.
+
 ```r
+# Set seed to ensure that randomized steps can be replicated
+set.seed(100)
+
 # Learn the Error Rates
 errF <- learnErrors(filtFs, multithread = TRUE)
 ## 62630680 total bases in 221338 reads from 6 samples will be used for learning the error rates.
@@ -241,12 +269,54 @@ ggsave(paste0(filter.fp, "/its2_errF_plot.png"), errF_plot)
 ggsave(paste0(filter.fp, "/its2_errR_plot.png"), errR_plot)
 ```
 
+We want to make sure that the machine learning algorithm is learning the error rates properly. In the plots below, the red line represents what we should expect the learned error rates to look like for each of the 16 possible base transitions (A->A, A->C, A->G, etc.) and the black line and grey dots represent what the observed error rates are. If the black line and the red lines are very far off from each other, it may be a good idea to increase the ```nbases``` parameter. This allows the machine learning algorithm to train on a larger portion of your data and may help improve the fit.
+
 errF_plot
 ![errF_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errF_plot.png)
 errR_plot 
 ![errR_plot](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_errR_plot.png)
 
+In this part of the pipeline, dada2 will make decisions about assigning sequences to ASVs (called "sequence inference"). There is a major parameter option in the core function dada() that changes how samples are handled during sequence inference. The parameter ```pool = ``` can be set to: ```pool = FALSE``` (default), ```pool = TRUE```, or ```pool = psuedo```. For details on parameter choice, please see below, and further information on this [blogpost](http://fiererlab.org/2020/02/17/whats-in-a-number-estimating-microbial-richness-using-dada2/), and explanation on the [dada2 tutorial](https://benjjneb.github.io/dada2/pool.html).
+
+**Details**   
+```pool = FALSE```: Sequence information is not shared between samples. Fast processing time, less sensitivity to rare taxa.   
+```pool = psuedo```: Sequence information is shared in a separate "prior" step. Intermediate processing time, intermediate sensitivity to rare taxa.   
+```pool = TRUE```: Sequence information from all samples is pooled together. Slow processing time, most sensitivity to rare taxa.   
+
+#### Default: SAMPLES NOT POOLED
+For simple communities or when you do not need high sensitivity for rare taxa
+
+```r
+# make lists to hold the loop output
+mergers <- vector("list", length(sample.names))
+names(mergers) <- sample.names
+ddF <- vector("list", length(sample.names))
+names(ddF) <- sample.names
+ddR <- vector("list", length(sample.names))
+names(ddR) <- sample.names
+
+# For each sample, get a list of merged and denoised sequences
+for(sam in sample.names) {
+    cat("Processing:", sam, "\n")
+    # Dereplicate forward reads
+    derepF <- derepFastq(filtFs[[sam]])
+    # Infer sequences for forward reads
+    ddF[sam]] <- dada(derepF, err=errF, multithread=TRUE)
+    # Dereplicate reverse reads
+    derepR <- derepFastq(filtRs[[sam]])
+    # Infer sequences for reverse reads
+    ddR[[sam]] <- dada(derepR, err = errR, multithread = TRUE)
+    # Merge reads together
+    merger <- mergePairs(ddF[[sam]], derepF, ddR[[sam]], derepR)
+    mergers[[sam]] <- merger
+}
+rm(derepF); rm(derepR)
 ```
+
+#### Alternative: SAMPLES POOLED 
+For complex communities when you want to preserve rare taxa alternative: swap ```pool = TRUE``` with ```pool = "pseudo"```
+
+```r
 # Dereplicate identical reads
 derepFs <- derepFastq(filtFs, verbose = TRUE)
 derepRs <- derepFastq(filtRs, verbose = TRUE)
@@ -287,6 +357,9 @@ table(nchar(getSequences(seqtab)))
 ```
 
 ### 2.3 Remove Chimeras and Summary of Reads
+
+Although dada2 has searched for indel errors and substitutions, there may still be chimeric sequences in our dataset (sequences that are derived from forward and reverse sequences from two different organisms becoming fused together during PCR and/or sequencing). To identify 
+chimeras, we will search for rare sequence variants that can be reconstructed by combining left-hand and right-hand segments from two more abundant "parent" sequences. After removing chimeras, we will use a taxonomy database to train a classifer-algorithm to assign names to our sequence variants.
 
 ```r
 # Remove Chimeras 
