@@ -160,8 +160,6 @@ ggsave(paste0(filter.fp, "/its2_rev_qual_10.png"), rev_qual_plots)
 
 fwd_qual_plots
 ![fwd_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_fwd_qual_10.png)
-<img src="https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_fwd_qual_10.png" width="98%" height="98%" />
-
 
 rev_qual_plots
 ![rev_qual_plots](https://github.com/Yanmei-Zhang/DADA2_SchillingLab/blob/main/dada2_ITS2/02_filter/its2_rev_qual_10.png)
