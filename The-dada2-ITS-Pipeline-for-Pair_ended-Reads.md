@@ -70,6 +70,27 @@ table.fp <- file.path(work.path, "03_tabletax")
 
 ## 1. Pre-processing data for dada2 -  remove sequences with Ns, remove primers with cutadapt
 
+### 1.1 Remove sequences with Ns
+
+The presence of ambiguous bases (Ns) in the sequencing reads makes accurate mapping of short primer sequences difficult. To solve this problem, the sequences with ambiguous bases (Ns) will be removed.
+
+```r
+# “Pre-filter” the sequences just to remove those with Ns, but perform no other filtering.
+fnFs.filtN <- file.path(preprocess.fp, "filtN", basename(fnFs)) # Put N-filterd files in filtN/ subdirectory
+fnRs.filtN <- file.path(preprocess.fp, "filtN", basename(fnRs))
+trimN <- filterAndTrim(fnFs, fnFs.filtN, fnRs, fnRs.filtN, maxN = 0, multithread = TRUE)
+head(trimN)
+##                              reads.in reads.out
+## Q23_ITS_S185_R1_001.fastq.gz    45666     45666
+## Q24_ITS_S197_R1_001.fastq.gz    41782     41781
+## Q25_ITS_S209_R1_001.fastq.gz    56977     56974
+## Q26_ITS_S221_R1_001.fastq.gz    51472     51467
+## Q27_ITS_S233_R1_001.fastq.gz    69681     69679
+## Q28_ITS_S245_R1_001.fastq.gz    58241     58238
+```
+
+### 1.2 Remove primers
+
 The the primers sequences are removed by running cutadapt. First, assign the primers you used to "FWD" and "REV" below. Change it your primers if different.
 
 ```r
@@ -98,23 +119,6 @@ REV.orients
 ## "TCCTCCGCTTATTGATATGC" "AGGAGGCGAATAACTATACG" "CGTATAGTTATTCGCCTCCT" 
 ##                RevComp 
 ## "GCATATCAATAAGCGGAGGA" 
-```
-
-The presence of ambiguous bases (Ns) in the sequencing reads makes accurate mapping of short primer sequences difficult. To solve this problem, the sequences with ambiguous bases (Ns) will be removed.
-
-```
-# “Pre-filter” the sequences just to remove those with Ns, but perform no other filtering.
-fnFs.filtN <- file.path(preprocess.fp, "filtN", basename(fnFs)) # Put N-filterd files in filtN/ subdirectory
-fnRs.filtN <- file.path(preprocess.fp, "filtN", basename(fnRs))
-trimN <- filterAndTrim(fnFs, fnFs.filtN, fnRs, fnRs.filtN, maxN = 0, multithread = TRUE)
-head(trimN)
-##                              reads.in reads.out
-## Q23_ITS_S185_R1_001.fastq.gz    45666     45666
-## Q24_ITS_S197_R1_001.fastq.gz    41782     41781
-## Q25_ITS_S209_R1_001.fastq.gz    56977     56974
-## Q26_ITS_S221_R1_001.fastq.gz    51472     51467
-## Q27_ITS_S233_R1_001.fastq.gz    69681     69679
-## Q28_ITS_S245_R1_001.fastq.gz    58241     58238
 
 # A function to count the number of times the primers appear in the forward and reverse read, while considering all possible primer orientations. 
 primerHits <- function(primer, fn) {
@@ -133,8 +137,12 @@ rbind(FWD.ForwardReads = sapply(FWD.orients, primerHits, fn = fnFs.filtN[[1]]),
 ## FWD.ReverseReads       2          0       0      25
 ## REV.ForwardReads       2          0       0      40
 ## REV.ReverseReads   43881          0       0       0                 
+```
+As expected, the FWD primer is found in the forward reads in its forward orientation, and in some of the reverse reads in its reverse-complement orientation (due to read-through when the ITS region is short). Similarly the REV primer is found with its expected orientations.
 
-# Remove Primers
+Next, we remove Primers by running cutadapt
+
+```r
 cutadapt <- "/panfs/roc/msisoft/cutadapt/1.18/bin/cutadapt"# CHANGE ME to the cutadapt path on your machine
 system2(cutadapt, args = "--version") # Run shell commands from R
 ## 2.10
@@ -167,7 +175,10 @@ rbind(FWD.ForwardReads = sapply(FWD.orients, primerHits, fn = fnFs.cut[[1]]),
 ## FWD.ReverseReads       2          0       0       0
 ## REV.ForwardReads       2          0       0       0
 ## REV.ReverseReads       0          0       0       0
+```
+Success! Primers are no longer detected in the cutadapted reads.
 
+```r
 # Forward and reverse fastq filenames have the format:
 cutFs <- sort(list.files(cut.fp, pattern = "_R1_001.fastq.gz", full.names = TRUE))
 cutRs <- sort(list.files(cut.fp, pattern = "_R2_001.fastq.gz", full.names = TRUE))
@@ -386,7 +397,13 @@ head(track)
 ## Q26 51467    34088     33598     33390  30334   28682
 ## Q27 69679    47830     47488     47452  39917   36936
 ## Q28 58238    39014     38690     38623  34275   31547
+```
+Looks good! We kept the majority of our raw reads, and there is no over-large drop associated with any single step.
 
+Considerations for your own data:*
+This is a great place to do a last sanity check. Outside of filtering (depending on how stringent you want to be) there should no step in which a majority of reads are lost. If a majority of reads were removed as chimeric, you may need to revisit the removal of primers, as the ambiguous nucleotides in unremoved primers interfere with chimera identification. If a majority of reads failed to merge, the culprit could also be unremoved primers, but could also be due to biological length variation in the sequenced ITS region that sometimes extends beyond the total read length resulting in no overlap.
+ 
+```r
 # Save file
 if(!dir.exists(table.fp)) dir.create(table.fp)
 write.table(t(seqtab.nochim), paste0(table.fp, "/dada2_its2_counts.txt"), sep="\t", quote=F, row.names=T)
