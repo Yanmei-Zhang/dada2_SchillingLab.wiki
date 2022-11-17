@@ -143,6 +143,7 @@ As expected, the FWD primer is found in the forward reads in its forward orienta
 Next, we remove Primers by running cutadapt
 
 ```r
+# Remove Primers
 cutadapt <- "/panfs/roc/msisoft/cutadapt/1.18/bin/cutadapt"# CHANGE ME to the cutadapt path on your machine
 system2(cutadapt, args = "--version") # Run shell commands from R
 ## 2.10
