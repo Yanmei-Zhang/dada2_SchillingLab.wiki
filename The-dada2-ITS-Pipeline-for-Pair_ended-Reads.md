@@ -351,9 +351,9 @@ dadaRs <- dada(derepRs, err = errR, multithread = TRUE, pool = TRUE)
 # Inspecting the returned dada-class object:
 dadaFs[[1]]
 ## dada-class: object describing DADA2 denoising results
-467 sequence variants were inferred from 6824 
-input unique sequences.
-Key parameters: OMEGA_A = 1e-40, OMEGA_C = 1e-40, BAND_SIZE = 16
+## 467 sequence variants were inferred from 6824 
+## input unique sequences.
+## Key parameters: OMEGA_A = 1e-40, OMEGA_C = 1e-40, BAND_SIZE = 16
 
 # Merge paired reads
 mergers <- mergePairs(dadaFs, derepFs, dadaRs, derepRs, verbose=TRUE)
