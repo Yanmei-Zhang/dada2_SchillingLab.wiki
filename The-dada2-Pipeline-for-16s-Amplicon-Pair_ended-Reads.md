@@ -143,8 +143,9 @@ After it understands the error rates, we will reduce the size of the dataset by 
 set.seed(100)
 # Learn the Error Rates
 errF <- learnErrors(filtFs, multithread = TRUE)
+## 67823132 total bases in 306892 reads from 6 samples will be used for learning the error rates.
 errR <- learnErrors(filtRs, multithread = TRUE)
-
+## 61378400 total bases in 306892 reads from 6 samples will be used for learning the error rates.
 errF_plot <- plotErrors(errF, nominalQ = TRUE) 
 errR_plot <- plotErrors(errR, nominalQ=TRUE)
 
@@ -213,23 +214,37 @@ names(derepRs) <- sample.names
 
 # Sample Inference
 dadaFs <- dada(derepFs, err = errF, multithread = TRUE, pool = TRUE)
+## 6 samples were pooled: 306892 reads in 79664 unique sequences.
 dadaRs <- dada(derepRs, err = errR, multithread = TRUE, pool = TRUE)
+## 6 samples were pooled: 306892 reads in 82240 unique sequences.
 # Inspecting the returned dada-class object:
 dadaFs[[1]]
+## dada-class: object describing DADA2 denoising results
+## 3038 sequence variants were inferred from 18196 
+## input unique sequences.
+## Key parameters: OMEGA_A = 1e-40, OMEGA_C = 1e-40, BAND_SIZE = 16
 
 # Merge paired reads
 mergers <- mergePairs(dadaFs, filtFs, dadaRs, filtRs, verbose=TRUE)
+## 57688 paired-reads (in 2719 unique pairings) successfully merged out of 59846 (in 3739 pairings) input.
+## 38127 paired-reads (in 2979 unique pairings) successfully merged out of 40858 (in 4204 pairings) input.
+## 44090 paired-reads (in 3027 unique pairings) successfully merged out of 45714 (in 3888 pairings) input.
+## 26496 paired-reads (in 2692 unique pairings) successfully merged out of 27697 (in 3379 pairings) input.
+## 62307 paired-reads (in 2539 unique pairings) successfully merged out of 63964 (in 3183 pairings) input.
+## 52983 paired-reads (in 2687 unique pairings) successfully merged out of 54734 (in 3610 pairings) input.
 # Inspect the merger data.frame from the first sample
 head(mergers[[1]])
 
 # Construct Sequence Table
 seqtab <- makeSequenceTable(mergers)
 dim(seqtab)
+## [1]    6 4583
 # Inspect distribution of sequence lengths
 table(nchar(getSequences(seqtab)))
 
 seqtab2 <- seqtab[,nchar(colnames(seqtab)) %in% 250:256]
 dim(seqtab2)
+## [1]    6 4271
 # Inspect distribution of sequence lengths
 table(nchar(getSequences(seqtab2)))
 ```
