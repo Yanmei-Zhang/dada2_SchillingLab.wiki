@@ -431,7 +431,7 @@ taxa <- assignTaxonomy(seqtab.nochim, unite.ref, multithread = TRUE, tryRC = TRU
 taxa.print <- taxa # Removing sequence rownames for display only
 rownames(taxa.print) <- NULL
 head(taxa.print)
-## Kingdom    Phylum             Class               
+##       Kingdom    Phylum             Class               
 ## [1,] "k__Fungi" "p__Basidiomycota" "c__Agaricomycetes" 
 ## [2,] "k__Fungi" "p__Ascomycota"    "c__Sordariomycetes"
 ## [3,] "k__Fungi" "p__Basidiomycota" "c__Agaricomycetes" 
