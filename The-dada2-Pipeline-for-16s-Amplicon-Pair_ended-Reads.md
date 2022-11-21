@@ -257,10 +257,15 @@ chimeras, we will search for rare sequence variants that can be reconstructed by
 ```r
 # Remove Chimeras 
 seqtab.nochim <- removeBimeraDenovo(seqtab2, method="consensus", multithread=TRUE, verbose=TRUE)
+## Identified 97 bimeras out of 4271 input sequences.
 dim(seqtab.nochim)
+## [1]    6 4174
 table(nchar(getSequences(seqtab.nochim)))
+##  250  251  252  253  254  255  256 
+##   10    9   37 3622  428   55   13 
 # Print percentage of our seqences that were not chimeric.
 sum(seqtab.nochim)/sum(seqtab2)
+## [1] 0.978298
 
 # Track reads through the pipeline
 getN <- function(x) sum(getUniques(x))
@@ -269,6 +274,13 @@ track <- cbind(out, sapply(dadaFs, getN), sapply(dadaRs, getN), sapply(mergers, 
 colnames(track) <- c("input", "filtered", "denoisedF", "denoisedR", "merged", "nonchim")
 rownames(track) <- sample.names
 head(track)
+##     input filtered denoisedF denoisedR merged nonchim
+## Q23 70330    62401     60639     60588  57688   49915
+## Q24 50068    44031     41805     41874  38127   36810
+## Q25 54056    47972     46409     46418  44090   39657
+## Q26 33477    29365     28185     28205  26496   23896
+## Q27 75873    66094     64496     64584  62307   48063
+## Q28 64221    57029     55446     55416  52983   46166
 ```
 
 Looks good! We kept the majority of our raw reads, and there is no over-large drop associated with any single step.
@@ -303,6 +315,28 @@ taxa.plus <- addSpecies(taxa, "~/dada2_tutorial/db_files/silva_species_assignmen
 taxa.plus.print <- taxa.plus # Removing sequence rownames for display only
 rownames(taxa.plus.print) <- NULL
 head(taxa.plus.print)
+##       Kingdom    Phylum            Class                
+## [1,] "Bacteria" "Proteobacteria"  "Alphaproteobacteria"
+## [2,] "Bacteria" "Proteobacteria"  "Alphaproteobacteria"
+## [3,] "Bacteria" "Proteobacteria"  "Alphaproteobacteria"
+## [4,] "Bacteria" "Proteobacteria"  "Gammaproteobacteria"
+## [5,] "Bacteria" "Acidobacteriota" "Acidobacteriae"     
+## [6,] "Bacteria" "Proteobacteria"  "Alphaproteobacteria"
+##      Order              Family                          
+## [1,] "Rickettsiales"    "Mitochondria"                  
+## [2,] "Rhizobiales"      "Beijerinckiaceae"              
+## [3,] "Rhizobiales"      "Xanthobacteraceae"             
+## [4,] "WD260"            NA                              
+## [5,] "Acidobacteriales" "Acidobacteriaceae (Subgroup 1)"
+## [6,] "Rhodospirillales" "Magnetospirillaceae"           
+##      Genus              Species
+## [1,] NA                 NA     
+## [2,] "Methylovirgula"   "ligni"
+## [3,] NA                 NA     
+## [4,] NA                 NA     
+## [5,] "Terracidiphilus"  NA     
+## [6,] "Telmatospirillum" NA  
+   
 write.table(taxa.plus, paste0(table.fp, "dada2_16s_taxa.txt"), sep="\t", quote=F, row.names = T)
 
 seqtable.taxa<- cbind('#seq'=rownames(taxa), t(seqtab.nochim), taxa)
