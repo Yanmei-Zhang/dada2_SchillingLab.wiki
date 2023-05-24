@@ -162,6 +162,8 @@ R2.flags <- paste("-G", REV, "-A", FWD.RC)
 for(i in seq_along(fnFs)) {
   system2(cutadapt, args = c(R1.flags, R2.flags, "-n", 2, # -n 2 required to remove FWD and REV from reads
                              "-o", fnFs.cut[i], "-p", fnRs.cut[i], # output files
+                             "-m", 1, # specify the minimum length as some downstream tools such as PlotQualityProfile 
+                                      # may have problems with zero-length sequences
                              fnFs.filtN[i], fnRs.filtN[i])) # input files
 }
 
